@@ -1,0 +1,66 @@
+start ::= (non_call_stat | expression) ";"
+
+statement ::= non_call_stat | fn_call
+
+non_call_stat ::= var_decl | fn_decl | return_stat | print_stat | println_stat | assign_stat | if_stat | for_stat | while_stat
+
+body ::= (statement ";")*
+
+clause ::= (statement ";")+
+
+var_decl ::= VAR ident_list
+
+fn_decl ::= FUNCTION identifier "(" (ident_list)? ")" body END
+
+ident_list ::= identifier ("," identifier)*
+
+fn_call ::= identifier "(" (exp_list)? ")"
+
+exp_list ::= expression ("," expression)*
+
+return_stat ::= RETURN value
+
+print_stat ::= PRINT print_list
+
+println_stat ::= PRINTLN (print_list)?
+
+print_list ::= print_item ("," print_item)*
+
+print_item ::= STRING | value
+
+assign_stat ::= IDNUM ":=" expression | IDBOOL ":=" condition | IDVEC ":=" vec_const
+
+if_stat ::= IF condition THEN clause elifs (ELSE clause)? FI
+
+elifs ::= (ELIF condition THEN clause)*
+
+for_stat ::= FOR IDNUM IN exp_list DO body END
+
+while_stat ::= WHILE condition DO body END
+
+expression ::= value
+
+condition ::= value
+
+value ::= value_and ("|" value_and)*
+
+value_and ::= value_not ("&" value_not)*
+
+value_not ::= "!" value_not | value_comparison
+
+value_comparison ::= value_sum (comparator value_sum)?
+
+value_sum ::= value_signed_product (("+" | "-") value_signed_product)*
+
+value_signed_product ::= ("+" | "-")? value_product
+
+value_product ::= value_atom (("*" | "/") value_atom)*
+
+value_atom ::= "(" value ")" | fn_call | NUMBER | IDNUM | IDVEC | TRUE | FALSE | IDBOOL | vec_const
+
+vec_const ::= "[" (exp_list)? "]"
+
+comparator ::= LESS | LE | GREAT | GE | EQ | NEQ | IN | NOTIN
+
+identifier ::= IDNUM | IDBOOL | IDVEC
+

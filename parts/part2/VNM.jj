@@ -1,0 +1,324 @@
+options 
+{
+  // Nothing to do here for Part #1
+  IGNORE_CASE=false;
+}
+
+PARSER_BEGIN(VNM)
+public class VNM 
+{
+  // Nothing to do here for Part #1
+}
+PARSER_END(VNM)
+
+TOKEN_MGR_DECLS : 
+{
+  // Nothing to do here for Part #1
+}
+
+// Characters/strings to be skipped 
+// (they don't contribute to a token)
+SKIP : 
+{
+        " "     
+    |   "\t"    
+    |   "\n"    
+    |   "\r" 
+}
+
+// Tokens where case matters can be defined here
+TOKEN : 
+{
+  < LESS:   "<"   >
+
+  | < LE: "<=" >
+  | < GREAT: ">" >
+  | < GE: ">=" >
+  | < EQ: "==" >
+  | < NEQ: "!=" >
+  | < IN: "=in" >
+  | < NOTIN: "!in" >
+
+  | < PLUS: "+" >
+  | < MINUS: "-" >
+  | < PROD: "*" >
+  | < DIV: "/" >
+  | < AND: "&" >
+  | < OR: "|" >
+  | < NOT: "!" >
+  | < ASSGN: ":=" >
+
+  | < LRND: "(" >
+  | < RRND: ")" >
+  | < LSQU: "[" >
+  | < RSQU: "]" >
+  | < COMMA: "," >
+  | < SCOL: ";" >
+  | < TRUE: "#1" >
+  | < FALSE: "#0" >
+
+  | < RANGE: ".." >
+}
+
+// Tokens where case doesn't matter can be defined here
+TOKEN [IGNORE_CASE]:
+{
+  < DO:"DO">
+
+  | < FOR: "FOR" >
+  | < WHILE: "WHILE" >
+  | < IF: "IF" >
+  | < THEN: "THEN" >
+  | < ELIF: "ELIF" >
+  | < ELSE: "ELSE" >
+  | < FI: "FI" >
+  | < FUNCTION: "FUNCTION" >
+  | < RETURN: "RETURN" >
+  | < END: "END" >
+  | < PRINT: "PRINT" >
+  | < PRINTLN: "PRINTLN" >
+  | < VAR: "VAR" >
+
+
+}
+
+TOKEN : 
+{
+  // Using regular expressions to define a number token
+  // You can do similar for identifiers and strings
+
+  < #DIGIT:	["0"-"9"]>
+
+
+  | < #LETTER: ["a"-"z","A"-"Z"] >
+
+  | < NUMBER: (<DIGIT>)+ >
+
+  | < IDNUM: "#" <LETTER> (<LETTER> | <DIGIT>)* >
+  | < IDBOOL: "?" <LETTER> (<LETTER> | <DIGIT>)* >
+
+  | < IDVEC: "v_" (<LETTER> | <DIGIT>)+ >
+  | < IDMAT: "M_" (<LETTER> | <DIGIT>)+ >
+  | < STRING: "\"" ( ~["\"","\\","\n","\r"] | "\\t" | "\\n" | "\\\\" | "\\\"" )* "\"" >
+
+
+}
+
+// Special tokens are saved, but not sent to the parser
+// Hint: Perhaps comments should go here...?
+// Remove the comments below when you're ready
+SPECIAL_TOKEN : 
+{
+  <COMMENT: "//"(~["\n","\r"])*>
+}
+   
+   
+  
+
+// Part II: BNF translated with the supplied bnftojj.sed.
+// Separate call statements from non_call_stat to remove duplicate derivations.
+// A shared value grammar removes overlapping expression/condition choices.
+// Precedence levels and operator repetitions give left-to-right processing.
+// Most choices use one token; start, statement, and value_atom use two.
+// Type/context validation belongs to the later semantic-analysis stage.
+
+void start() throws ParseException :
+{}
+{ (LOOKAHEAD(2) non_call_stat()
+| expression()) ";"
+|	< EOF > {throw new ParseException("End of File.");}
+}
+
+void statement() :
+{}
+{ LOOKAHEAD(2) non_call_stat()
+| fn_call()
+}
+
+void non_call_stat() :
+{}
+{ var_decl()
+| fn_decl()
+| return_stat()
+| print_stat()
+| println_stat()
+| assign_stat()
+| if_stat()
+| for_stat()
+| while_stat()
+}
+
+void body() :
+{}
+{ (statement() ";")*
+}
+
+void clause() :
+{}
+{ (statement() ";")+
+}
+
+void var_decl() :
+{}
+{ <VAR> ident_list()
+}
+
+void fn_decl() :
+{}
+{ <FUNCTION> identifier() "(" (ident_list())? ")" body() <END>
+}
+
+void ident_list() :
+{}
+{ identifier() ("," identifier())*
+}
+
+void fn_call() :
+{}
+{ identifier() "(" (exp_list())? ")"
+}
+
+void exp_list() :
+{}
+{ expression() ("," expression())*
+}
+
+void return_stat() :
+{}
+{ <RETURN> value()
+}
+
+void print_stat() :
+{}
+{ <PRINT> print_list()
+}
+
+void println_stat() :
+{}
+{ <PRINTLN> (print_list())?
+}
+
+void print_list() :
+{}
+{ print_item() ("," print_item())*
+}
+
+void print_item() :
+{}
+{ <STRING>
+| value()
+}
+
+void assign_stat() :
+{}
+{ <IDNUM> ":=" expression()
+| <IDBOOL> ":=" condition()
+| <IDVEC> ":=" vec_const()
+}
+
+void if_stat() :
+{}
+{ <IF> condition() <THEN> clause() elifs() (<ELSE> clause())? <FI>
+}
+
+void elifs() :
+{}
+{ (<ELIF> condition() <THEN> clause())*
+}
+
+void for_stat() :
+{}
+{ <FOR> <IDNUM> <IN> exp_list() <DO> body() <END>
+}
+
+void while_stat() :
+{}
+{ <WHILE> condition() <DO> body() <END>
+}
+
+void expression() :
+{}
+{ value()
+}
+
+void condition() :
+{}
+{ value()
+}
+
+void value() :
+{}
+{ value_and() ("|" value_and())*
+}
+
+void value_and() :
+{}
+{ value_not() ("&" value_not())*
+}
+
+void value_not() :
+{}
+{ "!" value_not()
+| value_comparison()
+}
+
+void value_comparison() :
+{}
+{ value_sum() (comparator() value_sum())?
+}
+
+void value_sum() :
+{}
+{ value_signed_product() (("+"
+| "-") value_signed_product())*
+}
+
+void value_signed_product() :
+{}
+{ ("+"
+| "-")? value_product()
+}
+
+void value_product() :
+{}
+{ value_atom() (("*"
+| "/") value_atom())*
+}
+
+void value_atom() :
+{}
+{ "(" value() ")"
+| LOOKAHEAD(2) fn_call()
+| <NUMBER>
+| <IDNUM>
+| <IDVEC>
+| <TRUE>
+| <FALSE>
+| <IDBOOL>
+| vec_const()
+}
+
+void vec_const() :
+{}
+{ "[" (exp_list())? "]"
+}
+
+void comparator() :
+{}
+{ <LESS>
+| <LE>
+| <GREAT>
+| <GE>
+| <EQ>
+| <NEQ>
+| <IN>
+| <NOTIN>
+}
+
+void identifier() :
+{}
+{ <IDNUM>
+| <IDBOOL>
+| <IDVEC>
+}
+

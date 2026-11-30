@@ -1,0 +1,117 @@
+options 
+{
+  // Nothing to do here for Part #1
+  IGNORE_CASE=false;
+}
+
+PARSER_BEGIN(VNM)
+public class VNM 
+{
+  // Nothing to do here for Part #1
+}
+PARSER_END(VNM)
+
+TOKEN_MGR_DECLS : 
+{
+  // Nothing to do here for Part #1
+}
+
+// Characters/strings to be skipped 
+// (they don't contribute to a token)
+SKIP : 
+{
+        " "     
+    |   "\t"    
+    |   "\n"    
+    |   "\r" 
+}
+
+// Tokens where case matters can be defined here
+TOKEN : 
+{
+  < LESS:   "<"   >
+
+  | < LE: "<=" >
+  | < GREAT: ">" >
+  | < GE: ">=" >
+  | < EQ: "==" >
+  | < NEQ: "!=" >
+  | < IN: "=in" >
+  | < NOTIN: "!in" >
+
+  | < PLUS: "+" >
+  | < MINUS: "-" >
+  | < PROD: "*" >
+  | < DIV: "/" >
+  | < AND: "&" >
+  | < OR: "|" >
+  | < NOT: "!" >
+  | < ASSGN: ":=" >
+
+  | < LRND: "(" >
+  | < RRND: ")" >
+  | < LSQU: "[" >
+  | < RSQU: "]" >
+  | < COMMA: "," >
+  | < SCOL: ";" >
+  | < TRUE: "#1" >
+  | < FALSE: "#0" >
+
+  | < RANGE: ".." >
+}
+
+// Tokens where case doesn't matter can be defined here
+TOKEN [IGNORE_CASE]:
+{
+  < DO:"DO">
+
+  | < FOR: "FOR" >
+  | < WHILE: "WHILE" >
+  | < IF: "IF" >
+  | < THEN: "THEN" >
+  | < ELIF: "ELIF" >
+  | < ELSE: "ELSE" >
+  | < FI: "FI" >
+  | < FUNCTION: "FUNCTION" >
+  | < RETURN: "RETURN" >
+  | < END: "END" >
+  | < PRINT: "PRINT" >
+  | < PRINTLN: "PRINTLN" >
+  | < VAR: "VAR" >
+
+
+}
+
+TOKEN : 
+{
+  // Using regular expressions to define a number token
+  // You can do similar for identifiers and strings
+
+  < #DIGIT:	["0"-"9"]>
+
+
+  | < #LETTER: ["a"-"z","A"-"Z"] >
+
+  | < NUMBER: (<DIGIT>)+ >
+
+  | < IDNUM: "#" <LETTER> (<LETTER> | <DIGIT>)* >
+  | < IDBOOL: "?" <LETTER> (<LETTER> | <DIGIT>)* >
+
+  | < IDVEC: "v_" (<LETTER> | <DIGIT>)+ >
+  | < IDMAT: "M_" (<LETTER> | <DIGIT>)+ >
+  | < STRING: "\"" ( ~["\"","\\","\n","\r"] | "\\t" | "\\n" | "\\\\" | "\\\"" )* "\"" >
+
+
+}
+
+// Special tokens are saved, but not sent to the parser
+// Hint: Perhaps comments should go here...?
+// Remove the comments below when you're ready
+SPECIAL_TOKEN : 
+{
+  <COMMENT: "//"(~["\n","\r"])*>
+}
+   
+   
+  
+

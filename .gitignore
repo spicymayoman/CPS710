@@ -1,0 +1,26 @@
+# Local dependencies, editing aids, and private process documentation
+.tools/
+.work/
+course-review/
+PROCESS_NOTES.txt
+
+# Earlier local copies; the verified projects will live under parts/.
+/part1-original/
+/part2/
+
+# Generated JavaCC/JJTree and compiler output
+**/*.class
+**/AST/
+**/VNM.java
+**/VNMConstants.java
+**/VNMTokenManager.java
+**/ParseException.java
+**/TokenMgrError.java
+**/SimpleCharStream.java
+**/*.out
+**/*.log
+**/*.err
+
+# Submission archives remain local build artifacts
+**/*.zip
+**/*.pdf
